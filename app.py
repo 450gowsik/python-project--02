@@ -1,27 +1,23 @@
-from flask import Flask, request, send_file
+from flask import Flask, request, send_file, render_template
 import qrcode
+import io
 
 app = Flask(__name__)
 
 @app.route("/")
 def home():
-    return """
-    <h2>QR Code Generator</h2>
-    <form action="/generate">
-        <input name="url" placeholder="Enter URL">
-        <button type="submit">Generate QR</button>
-    </form>
-    """
+    return render_template("index.html")
 
 @app.route("/generate")
 def generate():
     url = request.args.get("url")
 
     img = qrcode.make(url)
-    file_path = "qr.png"
-    img.save(file_path)
+    img_io = io.BytesIO()
+    img.save(img_io, 'PNG')
+    img_io.seek(0)
 
-    return send_file(file_path, mimetype="image/png")
+    return send_file(img_io, mimetype="image/png")
 
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=8080)
+    app.run(host="0.0.0.0", port=5000)
